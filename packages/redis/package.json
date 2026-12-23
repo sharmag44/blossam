@@ -1,0 +1,20 @@
+{
+  "name": "@blossam/redis",
+  "version": "0.1.0",
+  "description": "Optional Redis distributed state adapter for Blossam.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint": "echo \"Configure ESLint in Phase 1\""
+  },
+  "dependencies": {}
+}
