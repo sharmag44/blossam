@@ -16,7 +16,7 @@ Blossam helps you build fault-tolerant applications, protect microservices from 
 | **Retry Engine**       | Fixed, linear, exponential, fibonacci & custom backoff with jitter            |
 | **Timeout**            | Cooperative `AbortSignal` cancellation, timer cleanup, typed `TimeoutError`   |
 | **Bulkhead Isolation** | Per-dependency concurrency limits and bounded queues                          |
-| **Rate Limiter**       | Token bucket algorithm with injectable clock                                  |
+| **Rate Limiter**       | Token bucket (default) & sliding window algorithms with injectable clock      |
 | **Fallback**           | Built-in or standalone static values, async handlers, and conditional logic   |
 | **Request Coalescing** | Deduplicates concurrent in-flight calls by key to prevent cache stampedes     |
 | **Observability**      | Typed event bus, metrics collector, Prometheus & OpenTelemetry adapters       |
@@ -164,6 +164,35 @@ Prevents cache stampedes when multiple callers request the same key simultaneous
 const coalescer = new Coalescer();
 
 const product = await coalescer.execute(`product:${id}`, () => fetchProduct(id));
+```
+
+### Policy Composition & Error Matchers
+
+Compose policies in any order with `wrap(...)` and match errors cleanly with `handleAll`, `handleType`, and `handleWhen`:
+
+```typescript
+import { Fallback, RateLimiter, Retry, handleType, handleWhen, wrap } from 'blossam';
+
+const retry = new Retry({
+  maxAttempts: 3,
+  respectRetryAfter: true,
+  maxRetryBudget: 100,
+  shouldRetry: handleWhen((err) => (err as { status?: number })?.status === 503),
+});
+
+const limiter = new RateLimiter({
+  algorithm: 'sliding-window', // or 'token-bucket' (default)
+  capacity: 25,
+  refillInterval: 1000,
+});
+
+const fallback = new Fallback({
+  shouldFallback: handleType(Error),
+  handler: () => ({ status: 'cached' }),
+});
+
+const policy = wrap(fallback, retry, limiter);
+const data = await policy.execute(() => callUpstream());
 ```
 
 ## Error Handling

@@ -16,4 +16,6 @@ export * from './coalescer/coalescer.js';
 export * from './events/event-bus.js';
 export * from './metrics/metrics.js';
 export * from './registry/policy-registry.js';
+export * from './utils/error-matchers.js';
+export * from './engine/wrap.js';
 export * from './engine/blossam.js';

@@ -25,6 +25,24 @@ describe('RateLimiter', () => {
     await expect(limiter.execute(() => 'ok')).resolves.toBe('ok');
     await expect(limiter.execute(() => 'nope')).rejects.toBeInstanceOf(RateLimitExceededError);
   });
+
+  it('enforces strict limits with sliding-window algorithm', async () => {
+    let now = 0;
+    const limiter = new RateLimiter({
+      algorithm: 'sliding-window',
+      capacity: 2,
+      refillInterval: 1000,
+      clock: { now: () => now },
+    });
+
+    await expect(limiter.execute(() => 'r1')).resolves.toBe('r1');
+    now = 500;
+    await expect(limiter.execute(() => 'r2')).resolves.toBe('r2');
+    await expect(limiter.execute(() => 'r3')).rejects.toBeInstanceOf(RateLimitExceededError);
+
+    now = 1000; // r1 expires out of window
+    await expect(limiter.execute(() => 'r4')).resolves.toBe('r4');
+  });
 });
 
 describe('Coalescer', () => {

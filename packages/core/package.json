@@ -1,6 +1,6 @@
 {
   "name": "blossam",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "description": "A lightweight, production-ready resilience toolkit for JavaScript and TypeScript.",
   "license": "MIT",
   "type": "module",

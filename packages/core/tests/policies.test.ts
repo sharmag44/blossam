@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   Fallback,
+  parseRetryAfter,
   Retry,
   RetryExhaustedError,
   Timeout,
@@ -27,6 +28,29 @@ describe('Retry', () => {
     await expect(retry.execute(() => Promise.reject(new Error('down')))).rejects.toBeInstanceOf(
       RetryExhaustedError
     );
+  });
+
+  it('parses Retry-After seconds and HTTP-date values', () => {
+    expect(parseRetryAfter('2')).toBe(2000);
+    expect(parseRetryAfter(3)).toBe(3000);
+    const future = new Date(10_000).toUTCString();
+    expect(parseRetryAfter(future, 5_000)).toBe(5000);
+    expect(parseRetryAfter('invalid')).toBeUndefined();
+  });
+
+  it('enforces maxRetryBudget and allows resetBudget()', async () => {
+    const retry = new Retry({ maxAttempts: 5, initialDelay: 0, maxRetryBudget: 1 });
+    let calls = 0;
+
+    await expect(
+      retry.execute(() => {
+        calls += 1;
+        throw new Error('fail');
+      })
+    ).rejects.toBeInstanceOf(RetryExhaustedError);
+
+    expect(calls).toBe(2); // 1 initial + 1 budgeted retry
+    retry.resetBudget();
   });
 });
 
