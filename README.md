@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/sharmag44/blossam/main/assets/blossam-logo.jpg" alt="Blossam Logo" width="120" />
+</p>
+
 # Blossam
 
 **A lightweight, zero-dependency resilience toolkit for JavaScript and TypeScript.**
