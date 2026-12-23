@@ -1,5 +1,9 @@
 import http from 'node:http';
-import { Blossam, CircuitOpenError, Fallback } from '../../packages/core/dist/index.js';
+import {
+  Blossam,
+  RateLimiter,
+  RateLimitExceededError,
+} from '../../packages/core/dist/index.js';
 
 let mode = '503'; // '503' | 'slow' | '200'
 
@@ -26,7 +30,9 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const { port } = server.address();
 const url = `http://127.0.0.1:${port}/users`;
 
-const apiPolicy = Blossam.create({
+// Minimal Blossam 0.2.1 config: shorthand options, built-in fallback,
+// and automatic skipping of non-retryable errors (CircuitOpenError, etc.).
+const api = Blossam.create({
   name: 'users-api',
   circuitBreaker: {
     failureThreshold: 3,
@@ -39,31 +45,30 @@ const apiPolicy = Blossam.create({
     initialDelay: 20,
     strategy: 'exponential',
     jitter: 'full',
-    shouldRetry: (err) => !(err instanceof CircuitOpenError),
+    respectRetryAfter: true,
+    maxRetryBudget: 10,
   },
   timeout: 150,
-  bulkhead: {
-    maxConcurrent: 5,
-    maxQueueSize: 5,
-  },
-});
-
-const fallback = new Fallback({
-  handler: (err) => ({
+  bulkhead: 5,
+  fallback: (err) => ({
     cached: true,
     reason: err instanceof Error ? err.message : String(err),
   }),
 });
 
-async function callApi() {
-  return fallback.execute(() =>
-    apiPolicy.execute(async (signal) => {
-      const res = await fetch(url, { signal });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    })
-  );
-}
+const limiter = new RateLimiter({
+  name: 'users-api-limit',
+  algorithm: 'sliding-window',
+  capacity: 5,
+  refillInterval: 1000,
+});
+
+const callApi = () =>
+  api.execute(async (signal) => {
+    const res = await fetch(url, { signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  });
 
 try {
   console.log('--- 1. Server returns 503 (trips circuit OPEN) ---');
@@ -79,6 +84,18 @@ try {
   console.log('\n--- 3. Server is slow (triggers Timeout + AbortSignal) ---');
   mode = 'slow';
   console.log('Call 5:', await callApi());
+
+  console.log('\n--- 4. Sliding-window RateLimiter ---');
+  for (let i = 1; i <= 6; i++) {
+    try {
+      await limiter.execute(() => `ok-${i}`);
+      console.log(`Limit check ${i}: allowed`);
+    } catch (err) {
+      if (err instanceof RateLimitExceededError) {
+        console.log(`Limit check ${i}: rejected (${err.code})`);
+      }
+    }
+  }
 } finally {
   server.close();
 }
