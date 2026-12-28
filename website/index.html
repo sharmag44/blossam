@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blossam — Zero-Dependency Resilience Toolkit for JS &amp; TS</title>
+    <meta
+      name="description"
+      content="A lightweight, zero-dependency resilience toolkit for JavaScript and TypeScript: circuit breaker, retry, timeout, bulkhead, rate limiter, fallback, and request coalescing."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="./blossam-logo.jpg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="Blossam home">
+          <img src="./blossam-logo.jpg" alt="" width="32" height="32" />
+          <span>Blossam</span>
+          <span class="version-badge">v0.2.1</span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <a href="#features">Features</a>
+          <a href="#simulator">Simulator</a>
+          <a href="#examples">Examples</a>
+          <a href="#packages">Packages</a>
+          <a href="https://github.com/sharmag44/blossam" target="_blank" rel="noreferrer">GitHub</a>
+          <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle color theme">
+            <span id="themeIcon" aria-hidden="true">◐</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow">Node.js 22+ &middot; ESM &amp; CJS &middot; Zero Core Dependencies</p>
+            <h1>Build fault-tolerant APIs without the boilerplate.</h1>
+            <p class="hero-sub">
+              Blossam is a lightweight, TypeScript-first resilience toolkit for JavaScript and
+              TypeScript. Protect microservices from cascading failures with circuit breakers,
+              retries, timeouts, bulkheads, rate limiters, fallbacks, and request coalescing.
+            </p>
+            <div class="install-bar">
+              <code id="installCmd">npm install blossam</code>
+              <button type="button" class="btn btn-ghost" data-copy-target="installCmd">Copy</button>
+            </div>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#examples">Quick Start</a>
+              <a class="btn btn-secondary" href="#simulator">Try Circuit Breaker</a>
+              <a
+                class="btn btn-ghost"
+                href="https://www.npmjs.com/package/blossam"
+                target="_blank"
+                rel="noreferrer"
+              >
+                View on npm &rarr;
+              </a>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="code-card">
+              <div class="code-card-head">
+                <span>payment-client.ts</span>
+                <button type="button" class="copy-mini" data-copy-target="heroCode">Copy</button>
+              </div>
+              <pre><code id="heroCode">import { Blossam } from 'blossam';
+
+const payment = Blossam.create({
+  name: 'payment-api',
+  circuitBreaker: true, // production defaults
+  retry: 3,             // exp backoff + full jitter
+  timeout: 3000,        // AbortSignal cancellation
+  bulkhead: 20,         // bounded concurrency
+  fallback: () => ({ status: 'unavailable' }),
+});
+
+export const getStatus = (id: string) =>
+  payment
+    .fetch(`https://api.example.com/payments/${id}`)
+    .then((r) => r.json());</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-strip" aria-label="Key specifications">
+        <div class="container stats-grid">
+          <div class="stat">
+            <strong>0</strong>
+            <span>Core runtime dependencies</span>
+          </div>
+          <div class="stat">
+            <strong>7</strong>
+            <span>Modular npm packages</span>
+          </div>
+          <div class="stat">
+            <strong>26.5 KB</strong>
+            <span>Core ESM bundle</span>
+          </div>
+          <div class="stat">
+            <strong>MIT</strong>
+            <span>Open-source license</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Everything you need for resilient services</h2>
+            <p>Use policies independently or compose them with a single unified API.</p>
+          </div>
+          <div class="features-grid">
+            <article class="card">
+              <h3>Circuit Breaker</h3>
+              <p>
+                Consecutive &amp; percentage failure thresholds, slow-call detection, count &amp;
+                time sliding windows, and limited half-open recovery probes.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Retry Engine</h3>
+              <p>
+                Fixed, linear, exponential, fibonacci, and custom backoff with jitter,
+                <code>Retry-After</code> parsing, retry budgets, and automatic skipping of
+                non-retryable errors.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Timeout</h3>
+              <p>
+                Cooperative <code>AbortSignal</code> deadlines with automatic timer cleanup and
+                typed <code>TimeoutError</code> instances.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Bulkhead Isolation</h3>
+              <p>
+                Independent concurrency limits and bounded queues per dependency so one slow
+                service never starves the rest of your app.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Rate Limiter</h3>
+              <p>
+                <code>token-bucket</code> (default, O(1) memory) for bursty traffic and
+                <code>sliding-window</code> for strict third-party API quotas.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Fallback &amp; Coalescing</h3>
+              <p>
+                Built-in or per-call fallbacks plus request coalescing to deduplicate concurrent
+                in-flight calls and prevent cache stampedes.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Error Matchers &amp; <code>wrap()</code></h3>
+              <p>
+                Compose policies in any order with <code>wrap(...policies)</code> and filter
+                failures with <code>handleAll</code>, <code>handleType</code>, and
+                <code>handleWhen</code>.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Observability</h3>
+              <p>
+                Typed <code>BlossamEventBus</code>, <code>MetricsCollector</code>, and optional
+                Prometheus &amp; OpenTelemetry adapters.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Distributed Redis State</h3>
+              <p>
+                Opt-in <code>@blossam/redis</code> store with TTL state persistence and atomic
+                <code>SET NX PX</code> half-open probe leases across pods.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="simulator" class="section section-alt">
+        <div class="container">
+          <div class="section-head">
+            <h2>Interactive Circuit Breaker Simulator</h2>
+            <p>
+              Step through the <code>CLOSED &rarr; OPEN &rarr; HALF_OPEN &rarr; CLOSED</code> state
+              machine right in your browser.
+            </p>
+          </div>
+          <div class="sim-card">
+            <div class="sim-top">
+              <div>
+                <span class="sim-label">Service</span>
+                <strong class="sim-title">payment-service</strong>
+              </div>
+              <span id="simState" class="state-pill state-closed">CLOSED</span>
+            </div>
+
+            <div class="sim-metrics">
+              <div class="sim-metric">
+                <span>Successful</span>
+                <strong id="simSuccess">0</strong>
+              </div>
+              <div class="sim-metric">
+                <span>Failure streak</span>
+                <strong id="simFailures">0</strong>
+              </div>
+              <div class="sim-metric">
+                <span>Rejected</span>
+                <strong id="simRejected">0</strong>
+              </div>
+              <div class="sim-metric">
+                <span>Threshold</span>
+                <label class="threshold-control">
+                  <input id="simThreshold" type="range" min="2" max="8" value="3" />
+                  <strong id="simThresholdVal">3</strong>
+                </label>
+              </div>
+            </div>
+
+            <div class="sim-controls">
+              <button type="button" class="btn btn-primary" id="btnSuccess">
+                Successful request
+              </button>
+              <button type="button" class="btn btn-danger" id="btnFailure">Failed request</button>
+              <button type="button" class="btn btn-secondary" id="btnCooldown">
+                Simulate cooldown
+              </button>
+              <button type="button" class="btn btn-ghost" id="btnReset">Reset</button>
+            </div>
+
+            <div class="sim-log-wrap">
+              <h3>Event log</h3>
+              <ul id="simLog" class="sim-log" aria-live="polite">
+                <li><span class="log-time">init</span> Circuit initialized in CLOSED state</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="examples" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Works with your existing stack</h2>
+            <p>Wrap native <code>fetch</code>, Axios, NestJS <code>HttpModule</code>, Stripe, or any async SDK.</p>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Code examples">
+            <button type="button" role="tab" aria-selected="true" class="tab active" data-tab="quickstart">
+              Quick Start
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="tab" data-tab="axios">
+              Axios
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="tab" data-tab="nestjs">
+              NestJS
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="tab" data-tab="stripe">
+              Stripe SDK
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="tab" data-tab="compose">
+              Composition
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="tab" data-tab="redis">
+              Redis
+            </button>
+          </div>
+
+          <div class="code-card tab-code-card">
+            <div class="code-card-head">
+              <span id="tabFilename">quick-start.ts</span>
+              <button type="button" class="copy-mini" data-copy-target="tabCode">Copy</button>
+            </div>
+            <pre><code id="tabCode"></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="packages" class="section section-alt">
+        <div class="container">
+          <div class="section-head">
+            <h2>Modular npm packages</h2>
+            <p>Install only what your application needs.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="pkg-table">
+              <thead>
+                <tr>
+                  <th>Package</th>
+                  <th>Purpose</th>
+                  <th>Install</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>blossam</strong></td>
+                  <td>Core resilience toolkit (zero runtime deps)</td>
+                  <td><code>npm install blossam</code></td>
+                </tr>
+                <tr>
+                  <td><strong>@blossam/redis</strong></td>
+                  <td>Distributed state &amp; half-open probe leases</td>
+                  <td><code>npm install @blossam/redis</code></td>
+                </tr>
+                <tr>
+                  <td><strong>@blossam/nestjs</strong></td>
+                  <td>NestJS decorators and helpers</td>
+                  <td><code>npm install @blossam/nestjs</code></td>
+                </tr>
+                <tr>
+                  <td><strong>@blossam/express</strong></td>
+                  <td>Express middleware adapter</td>
+                  <td><code>npm install @blossam/express</code></td>
+                </tr>
+                <tr>
+                  <td><strong>@blossam/fastify</strong></td>
+                  <td>Fastify plugin adapter</td>
+                  <td><code>npm install @blossam/fastify</code></td>
+                </tr>
+                <tr>
+                  <td><strong>@blossam/prometheus</strong></td>
+                  <td>Prometheus text exposition exporter</td>
+                  <td><code>npm install @blossam/prometheus</code></td>
+                </tr>
+                <tr>
+                  <td><strong>@blossam/opentelemetry</strong></td>
+                  <td>OpenTelemetry tracing wrapper</td>
+                  <td><code>npm install @blossam/opentelemetry</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>Blossam &middot; MIT License &middot; Node.js 22+</p>
+        <div class="footer-links">
+          <a href="https://github.com/sharmag44/blossam" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://www.npmjs.com/package/blossam" target="_blank" rel="noreferrer">npm</a>
+          <a href="https://github.com/sharmag44/blossam/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer">Contributing</a>
+          <a href="https://github.com/sharmag44/blossam/blob/main/SECURITY.md" target="_blank" rel="noreferrer">Security</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
