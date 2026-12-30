@@ -1,374 +1,761 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Blossam — Zero-Dependency Resilience Toolkit for JS &amp; TS</title>
-    <meta
-      name="description"
-      content="A lightweight, zero-dependency resilience toolkit for JavaScript and TypeScript: circuit breaker, retry, timeout, bulkhead, rate limiter, fallback, and request coalescing."
-    />
-    <link rel="canonical" href="https://sharmag44.github.io/blossam/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Blossam — Zero-Dependency Resilience Toolkit for JS &amp; TS" />
-    <meta
-      property="og:description"
-      content="A lightweight, zero-dependency resilience toolkit for JavaScript and TypeScript: circuit breaker, retry, timeout, bulkhead, rate limiter, fallback, and request coalescing."
-    />
-    <meta property="og:url" content="https://sharmag44.github.io/blossam/" />
-    <meta property="og:image" content="https://sharmag44.github.io/blossam/blossam-logo.jpg" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Blossam — Zero-Dependency Resilience Toolkit for JS &amp; TS" />
-    <meta
-      name="twitter:description"
-      content="Circuit breaker, retry, timeout, bulkhead, rate limiter, fallback, and request coalescing for Node.js 22+ and TypeScript."
-    />
-    <meta name="twitter:image" content="https://sharmag44.github.io/blossam/blossam-logo.jpg" />
-    <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="./blossam-logo.jpg" />
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <header class="site-header">
-      <div class="container header-inner">
-        <a class="brand" href="#top" aria-label="Blossam home">
-          <img src="./blossam-logo.jpg" alt="" width="32" height="32" />
-          <span>Blossam</span>
-          <span class="version-badge">v0.2.1</span>
-        </a>
-        <nav class="nav" aria-label="Primary">
-          <a href="#features">Features</a>
-          <a href="#simulator">Simulator</a>
-          <a href="#examples">Examples</a>
-          <a href="#packages">Packages</a>
-          <a href="https://github.com/sharmag44/blossam" target="_blank" rel="noreferrer">GitHub</a>
-          <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle color theme">
-            <span id="themeIcon" aria-hidden="true">◐</span>
-          </button>
-        </nav>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blossam — Resilience toolkit for Node.js &amp; TypeScript</title>
+  <meta name="description" content="Build fault-tolerant Node.js applications with Blossam: circuit breakers, retries, timeouts, bulkheads, rate limits, fallbacks and request coalescing. Zero core dependencies.">
+  <link rel="canonical" href="https://sharmag44.github.io/blossam/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Blossam — Build resilient Node.js services">
+  <meta property="og:description" content="A zero-dependency resilience toolkit for JavaScript and TypeScript.">
+  <meta property="og:url" content="https://sharmag44.github.io/blossam/">
+  <meta property="og:image" content="https://sharmag44.github.io/blossam/blossam-logo.jpg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Blossam — Build resilient Node.js services">
+  <meta name="twitter:description" content="Circuit breakers, retry, timeout, bulkhead, rate limiter, fallback and request coalescing for Node.js 22+.">
+  <meta name="twitter:image" content="https://sharmag44.github.io/blossam/blossam-logo.jpg">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#101a19">
+  <link rel="icon" href="https://sharmag44.github.io/blossam/blossam-logo.jpg">
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Blossam","description":"Zero-runtime-dependency resilience toolkit for JavaScript and TypeScript.","url":"https://sharmag44.github.io/blossam/","codeRepository":"https://github.com/sharmag44/blossam","programmingLanguage":["TypeScript","JavaScript"],"runtimePlatform":"Node.js 22+","version":"0.2.1","license":"https://github.com/sharmag44/blossam/blob/main/LICENSE"}
+  </script>
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('blossam-theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#101817; --surface:#162120; --surface-2:#1b2927; --text:#f2f7f4;
+      --muted:#a6b9b2; --line:#30443d; --accent:#85e3ac; --accent-strong:#9af0ba;
+      --accent-ink:#15231b; --good:#85e3ac; --bad:#ff9c99; --warn:#f3ce80;
+      --subtle:rgba(133,227,172,.075); --shadow:0 28px 80px rgba(0,0,0,.24);
+      --code-bg:#101a1b; --code-fg:#dce8e4; --code-line:#2b4240;
+      --code-key:#c6afff; --code-string:#b9e99b; --code-num:#f4c784; --code-comment:#8fa8a5;
+      --radius:18px; --max:1180px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis:none; text-rendering:optimizeLegibility;
+    }
+    :root[data-theme="light"]{
+      color-scheme:light;
+      --bg:#f5f8f4;--surface:#fff;--surface-2:#edf4ed;--text:#13251e;
+      --muted:#50675d;--line:#d3e0d7;--accent:#176a41;--accent-strong:#105332;
+      --accent-ink:#fff;--good:#176a41;--bad:#a52b32;--warn:#80520a;
+      --subtle:#e7f3e9;--shadow:0 24px 70px rgba(25,75,44,.10);
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:92px}
+    body{margin:0;background:var(--bg);color:var(--text);line-height:1.65}
+    a{color:inherit;text-decoration:none}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    button:disabled{cursor:not-allowed;opacity:.45}
+    button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+    h1,h2,h3,p{margin:0}
+    h1,h2,h3{line-height:1.13;letter-spacing:-.04em}
+    h1{font-size:clamp(2.75rem,5.2vw,5rem);font-weight:730;max-width:760px}
+    h2{font-size:clamp(2rem,3.4vw,3.25rem);font-weight:700}
+    h3{font-size:1.15rem;font-weight:680}
+    code,pre,.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+    code{font-size:.91em}
+    .wrap{width:min(var(--max),calc(100% - 64px));margin:auto}
+    .skip-link{position:absolute;left:12px;top:-70px;background:var(--surface);padding:12px;z-index:100}
+    .skip-link:focus{top:8px}
+    .header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 91%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+    .header-inner{height:72px;display:flex;align-items:center;gap:26px;justify-content:space-between}
+    .brand{display:inline-flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.045em;font-size:1.24rem;white-space:nowrap}
+    .brand img{width:35px;height:35px;object-fit:contain;border-radius:9px;background:#fff}
+    .version{font-family:monospace;font-weight:600;letter-spacing:0;font-size:.7rem;color:var(--accent);background:var(--subtle);border:1px solid var(--line);padding:3px 8px;border-radius:6px}
+    .nav{display:flex;align-items:center;gap:26px;font-size:.88rem;color:var(--muted);font-weight:550}
+    .nav a:hover,.footer a:hover{color:var(--accent)}
+    .header-actions{display:flex;align-items:center;gap:8px}
+    .button{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:8px;padding:10px 17px;font-weight:650;font-size:.91rem;line-height:1.4;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--text);transition:transform .15s,border-color .15s,background .15s}
+    .button:hover:not(:disabled){transform:translateY(-1px);border-color:var(--accent)}
+    .button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+    .button.primary:hover:not(:disabled){background:var(--accent-strong)}
+    .button.ghost{background:transparent;border-color:var(--line)}
+    .button.danger{color:var(--bad)}
+    .button.small{min-height:34px;padding:7px 11px;font-size:.78rem}
+    .icon-button{min-width:43px;padding:0;background:transparent}
+    .menu-toggle{display:none}
+    .hero{padding:88px 0 54px;position:relative;overflow:hidden}
+    .hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 80% 14%,rgba(104,198,145,.12),transparent 65%);opacity:.8}
+    .hero-grid>*{min-width:0}
+    .hero-grid{position:relative;display:grid;grid-template-columns:1.02fr 1fr;align-items:center;gap:54px}
+    .release{display:inline-flex;align-items:center;gap:9px;font-size:.78rem;font-weight:650;color:var(--accent);padding:6px 10px;border-radius:7px;background:var(--subtle);border:1px solid var(--line);margin-bottom:24px}
+    .release .dot,.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor}
+    .hero h1 em{color:var(--accent);font-style:normal}
+    .hero-copy>p{font-size:1.14rem;color:var(--muted);max-width:570px;margin:22px 0 26px}
+    .install{display:flex;align-items:center;gap:10px;max-width:440px;border:1px solid var(--line);padding:8px 9px 8px 15px;background:var(--surface);border-radius:11px}
+    .install .prompt{font-size:1.15rem;color:var(--accent);font-weight:600}
+    .install code{font-size:.95rem;flex:1;min-width:0}
+    .hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:19px}
+    .text-link{font-size:.91rem;color:var(--muted);font-weight:600}
+    .text-link:hover{color:var(--accent)}
+    .visual{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+    .visual-head{padding:18px 21px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+    .visual-head strong{font-size:.91rem}
+    .status{font-size:.72rem;font-family:monospace;color:var(--good);display:flex;align-items:center;gap:6px}
+    .route{padding:24px 20px;display:grid;grid-template-columns:1fr auto 1.2fr auto 1fr;align-items:center;gap:10px}
+    .node{min-height:75px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 5px}
+    .node strong{font-size:.78rem;letter-spacing:-.01em;line-height:1.3}
+    .node small{font-size:.67rem;color:var(--muted);margin-top:5px}
+    .node.protect{border-color:var(--accent);background:var(--subtle);box-shadow:0 0 24px rgba(100,210,135,.07);color:var(--accent)}
+    .connector{color:var(--muted);font-size:1.1rem}
+    .code-card{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--code-line);border-radius:14px;overflow:hidden;min-width:0;box-shadow:0 12px 24px rgba(0,0,0,.12)}
+    .visual .code-card{margin:0 12px 12px;border-radius:12px;box-shadow:none}
+    .code-head{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 14px;background:#1b2a2b;border-bottom:1px solid var(--code-line);font-size:.77rem;color:#b4c6c2}
+    .code-head .button{background:#253736;color:#e4f1eb;border-color:#405753}
+    pre{font-size:.82rem;line-height:1.7;margin:0;overflow:auto;tab-size:2;padding:18px 20px;white-space:pre}
+    pre code{font-size:inherit}
+    .tok-key{color:var(--code-key)} .tok-str{color:var(--code-string)} .tok-num{color:var(--code-num)} .tok-comment{color:var(--code-comment)}
+    .proof{margin-top:54px;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:13px;background:var(--surface);position:relative}
+    .proof>div{padding:20px 22px;border-right:1px solid var(--line)}
+    .proof>div:last-child{border:0}
+    .proof strong{display:block;font-size:1.22rem;line-height:1.2;letter-spacing:-.04em}
+    .proof span{display:block;margin-top:6px;font-size:.79rem;color:var(--muted)}
+    .section{padding:76px 0;border-top:1px solid var(--line)}
+    .section.alt{background:var(--surface)}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:28px}
+    .section-head>div{max-width:780px}
+    .section-head p,.section-intro{margin-top:12px;color:var(--muted);max-width:700px;font-size:1.01rem}
+    .label{display:block;font-size:.73rem;text-transform:uppercase;letter-spacing:.13em;font-weight:780;color:var(--accent);margin-bottom:13px}
+    .quick-split>*{min-width:0}
+    .quick-split{display:grid;grid-template-columns:.78fr 1.22fr;gap:28px;align-items:stretch}
+    .steps{display:grid;gap:10px}
+    .step{display:grid;grid-template-columns:34px 1fr;gap:12px;background:var(--surface);border:1px solid var(--line);padding:16px;border-radius:12px}
+    .step-number{font-family:monospace;color:var(--accent);border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;height:31px;background:var(--subtle);font-size:.84rem}
+    .step strong{font-size:.94rem;display:block;line-height:1.4}
+    .step p{font-size:.86rem;color:var(--muted);margin-top:4px}
+    .note{border-left:3px solid var(--accent);background:var(--subtle);padding:12px 15px;border-radius:0 8px 8px 0;font-size:.86rem;color:var(--muted);line-height:1.6}
+    .note strong{color:var(--text)}
+    .feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .feature{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:23px 23px 24px;display:flex;flex-direction:column;gap:10px}
+    .feature h3{letter-spacing:-.025em}
+    .feature p{color:var(--muted);font-size:.9rem;line-height:1.65}
+    .feature .tag{color:var(--accent);font-size:.75rem;font-weight:650;margin-bottom:4px}
+    .feature .tag code{font-size:inherit}
+    .feature.featured{border-color:color-mix(in srgb,var(--accent) 43%,var(--line))}
+    .sim-layout{display:grid;grid-template-columns:1.45fr .85fr;gap:16px}
+    .sim-panel,.log-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;min-width:0}
+    .sim-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+    .sim-top h3{font-size:1.05rem;letter-spacing:-.02em}
+    .sim-top small{font-size:.76rem;color:var(--muted)}
+    .state-pill{font-family:monospace;font-weight:700;font-size:.75rem;padding:6px 10px;border:1px solid currentColor;border-radius:7px;white-space:nowrap}
+    .state-pill[data-state="CLOSED"]{color:var(--good)}
+    .state-pill[data-state="OPEN"]{color:var(--bad)}
+    .state-pill[data-state="HALF_OPEN"]{color:var(--warn)}
+    .state-track{display:grid;grid-template-columns:1fr 20px 1fr 20px 1fr;align-items:center;gap:4px;margin:12px 0 16px}
+    .state-node{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:13px 7px;text-align:center;color:var(--muted);min-height:76px;display:flex;flex-direction:column;justify-content:center}
+    .state-node strong{font-family:monospace;font-size:.76rem;line-height:1.3}
+    .state-node span{font-size:.72rem;margin-top:4px}
+    .state-node.active{border-color:currentColor;background:var(--subtle)}
+    .state-node[data-state="CLOSED"].active{color:var(--good)}
+    .state-node[data-state="OPEN"].active{color:var(--bad)}
+    .state-node[data-state="HALF_OPEN"].active{color:var(--warn)}
+    .arrow{color:var(--muted);text-align:center}
+    .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+    .metric{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px}
+    .metric span{display:block;color:var(--muted);font-size:.75rem}
+    .metric strong{display:block;font-family:monospace;font-size:1.6rem;line-height:1.3;margin-top:3px}
+    .threshold{margin:18px 0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;font-size:.8rem;color:var(--muted)}
+    .threshold input{min-width:0;width:100%;accent-color:var(--accent)}
+    .threshold output{font-family:monospace;font-weight:700;color:var(--text)}
+    .controls{display:flex;flex-wrap:wrap;gap:8px}
+    .controls .button{flex:1 1 auto}
+    .sim-hint{color:var(--muted);font-size:.86rem;margin-top:16px;min-height:3.1em}
+    .log-panel h3{letter-spacing:-.02em}
+    .log-panel>p{color:var(--muted);font-size:.8rem;margin:5px 0 14px}
+    .log{list-style:none;padding:0;margin:0;max-height:340px;overflow:auto;font-size:.83rem;scrollbar-width:thin}
+    .log li{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:58px 1fr;gap:10px;line-height:1.5}
+    .log time,.log .log-time{font-family:monospace;color:var(--muted);font-size:.72rem}
+    .log .log-good{color:var(--good)} .log .log-bad{color:var(--bad)} .log .log-warn{color:var(--warn)}
+    .sim-foot{margin-top:15px;font-size:.78rem;color:var(--muted)}
+    .examples-layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:16px}
+    .tabs{display:flex;flex-direction:column;gap:6px;align-self:start}
+    .tab{text-align:left;border:1px solid transparent;background:transparent;padding:13px 14px;color:var(--muted);border-radius:8px;font-weight:600;font-size:.91rem;display:flex;justify-content:space-between;align-items:center}
+    .tab[aria-selected="true"]{color:var(--accent);background:var(--subtle);border-color:var(--line)}
+    .tab:hover{color:var(--text);background:var(--surface-2)}
+    .example-description{font-size:.87rem;color:var(--muted);margin-bottom:11px}
+    .examples-layout .code-card pre{min-height:260px}
+    .packages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .pkg{display:flex;flex-direction:column;gap:10px;padding:19px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+    .pkg.core{grid-column:span 3;display:grid;grid-template-columns:1fr auto;align-items:center;border-color:var(--accent);background:var(--subtle)}
+    .pkg h3{font-family:monospace;font-weight:650;font-size:.99rem;overflow-wrap:anywhere;letter-spacing:-.035em}
+    .pkg p{color:var(--muted);font-size:.85rem}
+    .pkg a:hover{color:var(--accent)}
+    .pkg .pkg-install{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--accent);font-size:.78rem}
+    .pkg .pkg-install code{overflow-wrap:anywhere}
+    .pkg-status{font-size:.71rem;font-weight:650;color:var(--muted)}
+    .pkg.core .pkg-status{color:var(--accent)}
+    .faq-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:52px}
+    details{border-bottom:1px solid var(--line);padding:16px 0}
+    details:first-child{border-top:1px solid var(--line)}
+    summary{font-size:1rem;font-weight:620;cursor:pointer}
+    details p{color:var(--muted);font-size:.9rem;margin:10px 0 2px;padding-right:15px}
+    .final-cta{margin:72px auto;background:var(--subtle);border:1px solid var(--line);border-radius:20px;padding:36px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .final-cta h2{font-size:clamp(1.6rem,3vw,2.3rem)}
+    .final-cta p{color:var(--muted);margin-top:8px;font-size:.9rem}
+    .footer{border-top:1px solid var(--line);padding:24px 0 30px;color:var(--muted);font-size:.85rem}
+    .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+    .footer-links{display:flex;gap:19px;flex-wrap:wrap}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:1020px){
+      .wrap{width:min(var(--max),calc(100% - 40px))}
+      .nav{gap:14px}
+      .hero-grid{gap:28px}
+      .hero{padding-top:62px}
+      .packages{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .pkg.core{grid-column:span 2}
+      .section{padding:58px 0}
+      .hero-copy>p{font-size:1.03rem}
+    }
+    @media(max-width:960px){
+      .nav{display:none;position:absolute;top:71px;left:0;right:0;padding:12px 20px 20px;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0}
+      .nav.open{display:flex}
+      .nav a{padding:12px 4px}
+      .menu-toggle{display:inline-flex}
+    }
+    @media(max-width:760px){
+      .header-inner{height:64px;gap:12px}
+      .brand img{width:31px;height:31px}
+      .nav{display:none;position:absolute;top:63px;left:0;right:0;padding:12px 20px 20px;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0}
+      .nav.open{display:flex}
+      .nav a{padding:12px 4px}
+      .menu-toggle{display:inline-flex}
+      .header-actions .github-button{display:none}
+      .hero{padding:44px 0 30px}
+      .hero-grid,.quick-split,.sim-layout,.examples-layout,.faq-grid{grid-template-columns:1fr;gap:22px}
+      .hero h1{max-width:680px;letter-spacing:-.045em}
+      .proof{grid-template-columns:repeat(2,1fr);margin-top:28px}
+      .proof>div{padding:17px;border-bottom:1px solid var(--line)}
+      .proof>div:nth-child(2){border-right:0}
+      .proof>div:nth-child(n+3){border-bottom:0}
+      .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .section-head{display:block}
+      .section-head>.button{margin-top:14px}
+      .tabs{flex-direction:row;overflow:auto;gap:7px;padding-bottom:4px}
+      .tab{white-space:nowrap;border-color:var(--line);padding:10px 12px}
+      .tab span{display:none}
+      .examples-layout .code-card pre{min-height:0}
+      .final-cta{margin:45px auto;padding:24px;display:block}
+      .final-cta .button{margin-top:16px}
+      .threshold{grid-template-columns:1fr auto;gap:8px}
+      .threshold input{grid-row:2;grid-column:span 2}
+    }
+    @media(max-width:450px){
+      .wrap{width:calc(100% - 32px)}
+      .brand{font-size:1.05rem;gap:7px}
+      .version{font-size:.65rem;padding:3px 5px}
+      .hero h1{font-size:2.8rem}
+      .hero-actions{gap:8px}
+      .route{padding:15px 10px;gap:5px}
+      .node strong{font-size:.7rem}
+      .node small{font-size:.61rem}
+      .feature-grid,.packages{grid-template-columns:1fr}
+      .pkg.core{grid-column:span 1;display:flex;align-items:stretch}
+      .feature,.pkg,.sim-panel,.log-panel{padding:17px}
+      .state-track{grid-template-columns:1fr 13px 1fr 13px 1fr;gap:2px}
+      .state-node{padding:12px 4px}
+      .state-node strong{font-size:.65rem}
+      .state-node span{font-size:.62rem}
+      .metric{padding:10px 8px}
+      .metric span{font-size:.7rem}
+      pre{padding:14px;font-size:.78rem}
+      .proof span{font-size:.74rem}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#main" aria-label="Blossam home">
+        <img src="https://sharmag44.github.io/blossam/blossam-logo.jpg" alt="" width="35" height="35"><span>Blossam</span><span class="version">v0.2.1</span>
+      </a>
+      <nav id="nav" class="nav" aria-label="Primary navigation">
+        <a href="#quickstart">Quick start</a><a href="#features">Policies</a><a href="#simulator">Playground</a><a href="#examples">Examples</a><a href="#packages">Packages</a>
+        <a href="https://github.com/sharmag44/blossam#readme">Docs</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="button icon-button" id="theme-toggle" aria-label="Switch to light theme" title="Switch theme">☀</button>
+        <a class="button small ghost github-button" href="https://github.com/sharmag44/blossam">GitHub ↗</a>
+        <button type="button" class="button icon-button menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="nav">☰</button>
       </div>
-    </header>
-
-    <main id="top">
-      <section class="hero">
-        <div class="container hero-inner">
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
           <div class="hero-copy">
-            <p class="eyebrow">Node.js 22+ &middot; ESM &amp; CJS &middot; Zero Core Dependencies</p>
-            <h1>Build fault-tolerant APIs without the boilerplate.</h1>
-            <p class="hero-sub">
-              Blossam is a lightweight, TypeScript-first resilience toolkit for JavaScript and
-              TypeScript. Protect microservices from cascading failures with circuit breakers,
-              retries, timeouts, bulkheads, rate limiters, fallbacks, and request coalescing.
-            </p>
-            <div class="install-bar">
-              <code id="installCmd">npm install blossam</code>
-              <button type="button" class="btn btn-ghost" data-copy-target="installCmd">Copy</button>
-            </div>
+            <a class="release" href="https://www.npmjs.com/package/blossam"><span class="dot"></span> Open source · v0.2.1 on npm ↗</a>
+            <h1>Failures happen.<br><em>Build resilient services.</em></h1>
+            <p>Blossam is a zero-runtime-dependency resilience toolkit for Node.js and TypeScript. Protect your APIs from unreliable dependencies, control concurrency, and recover gracefully with composable policies.</p>
+            <div class="install"><span class="prompt" aria-hidden="true">$</span><code id="install">npm install blossam</code><button class="button small ghost" data-copy="install">Copy</button></div>
             <div class="hero-actions">
-              <a class="btn btn-primary" href="#examples">Quick Start</a>
-              <a class="btn btn-secondary" href="#simulator">Try Circuit Breaker</a>
-              <a
-                class="btn btn-ghost"
-                href="https://www.npmjs.com/package/blossam"
-                target="_blank"
-                rel="noreferrer"
-              >
-                View on npm &rarr;
-              </a>
+              <a class="button primary" href="#quickstart">Get started →</a>
+              <a class="button ghost" href="#simulator">Try the playground</a>
+              <a class="text-link" href="https://www.npmjs.com/package/blossam">npm ↗</a>
             </div>
           </div>
-          <div class="hero-visual">
+          <div class="visual">
+            <div class="visual-head"><strong>Protect your upstream calls</strong><span class="status"><span class="dot"></span> POLICY LAYER</span></div>
+            <div class="route" role="img" aria-label="Your API calls an external service through Blossam">
+              <div class="node"><strong>Your API</strong><small>Request</small></div><span class="connector" aria-hidden="true">→</span>
+              <div class="node protect"><strong>Blossam</strong><small>Resilience policies</small></div><span class="connector" aria-hidden="true">→</span>
+              <div class="node"><strong>Upstream</strong><small>External API</small></div>
+            </div>
             <div class="code-card">
-              <div class="code-card-head">
-                <span>payment-client.ts</span>
-                <button type="button" class="copy-mini" data-copy-target="heroCode">Copy</button>
-              </div>
-              <pre><code id="heroCode">import { Blossam } from 'blossam';
+              <div class="code-head"><span class="mono">payment-policy.ts</span><button type="button" class="button small" data-copy="hero-code">Copy</button></div>
+              <pre><code id="hero-code">import { Blossam } from 'blossam';
 
 const payment = Blossam.create({
   name: 'payment-api',
-  circuitBreaker: true, // production defaults
-  retry: 3,             // exp backoff + full jitter
-  timeout: 3000,        // AbortSignal cancellation
-  bulkhead: 20,         // bounded concurrency
-  fallback: () => ({ status: 'unavailable' }),
+  circuitBreaker: true,
+  retry: 3,
+  timeout: 3000,
+  bulkhead: 20,
 });
 
-export const getStatus = (id: string) =>
-  payment
-    .fetch(`https://api.example.com/payments/${id}`)
-    .then((r) => r.json());</code></pre>
+const response = await payment.fetch(
+  'https://api.example.com/status'
+);</code></pre>
             </div>
           </div>
         </div>
-      </section>
-
-      <section class="stats-strip" aria-label="Key specifications">
-        <div class="container stats-grid">
-          <div class="stat">
-            <strong>0</strong>
-            <span>Core runtime dependencies</span>
-          </div>
-          <div class="stat">
-            <strong>7</strong>
-            <span>Modular npm packages</span>
-          </div>
-          <div class="stat">
-            <strong>26.5 KB</strong>
-            <span>Core ESM bundle</span>
-          </div>
-          <div class="stat">
-            <strong>MIT</strong>
-            <span>Open-source license</span>
-          </div>
-        </div>
-      </section>
-
-      <section id="features" class="section">
-        <div class="container">
-          <div class="section-head">
-            <h2>Everything you need for resilient services</h2>
-            <p>Use policies independently or compose them with a single unified API.</p>
-          </div>
-          <div class="features-grid">
-            <article class="card">
-              <h3>Circuit Breaker</h3>
-              <p>
-                Consecutive &amp; percentage failure thresholds, slow-call detection, count &amp;
-                time sliding windows, and limited half-open recovery probes.
-              </p>
-            </article>
-            <article class="card">
-              <h3>Retry Engine</h3>
-              <p>
-                Fixed, linear, exponential, fibonacci, and custom backoff with jitter,
-                <code>Retry-After</code> parsing, retry budgets, and automatic skipping of
-                non-retryable errors.
-              </p>
-            </article>
-            <article class="card">
-              <h3>Timeout</h3>
-              <p>
-                Cooperative <code>AbortSignal</code> deadlines with automatic timer cleanup and
-                typed <code>TimeoutError</code> instances.
-              </p>
-            </article>
-            <article class="card">
-              <h3>Bulkhead Isolation</h3>
-              <p>
-                Independent concurrency limits and bounded queues per dependency so one slow
-                service never starves the rest of your app.
-              </p>
-            </article>
-            <article class="card">
-              <h3>Rate Limiter</h3>
-              <p>
-                <code>token-bucket</code> (default, O(1) memory) for bursty traffic and
-                <code>sliding-window</code> for strict third-party API quotas.
-              </p>
-            </article>
-            <article class="card">
-              <h3>Fallback &amp; Coalescing</h3>
-              <p>
-                Built-in or per-call fallbacks plus request coalescing to deduplicate concurrent
-                in-flight calls and prevent cache stampedes.
-              </p>
-            </article>
-            <article class="card">
-              <h3>Error Matchers &amp; <code>wrap()</code></h3>
-              <p>
-                Compose policies in any order with <code>wrap(...policies)</code> and filter
-                failures with <code>handleAll</code>, <code>handleType</code>, and
-                <code>handleWhen</code>.
-              </p>
-            </article>
-            <article class="card">
-              <h3>Observability</h3>
-              <p>
-                Typed <code>BlossamEventBus</code>, <code>MetricsCollector</code>, and optional
-                Prometheus &amp; OpenTelemetry adapters.
-              </p>
-            </article>
-            <article class="card">
-              <h3>Distributed Redis State</h3>
-              <p>
-                Opt-in <code>@blossam/redis</code> store with TTL state persistence and atomic
-                <code>SET NX PX</code> half-open probe leases across pods.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section id="simulator" class="section section-alt">
-        <div class="container">
-          <div class="section-head">
-            <h2>Interactive Circuit Breaker Simulator</h2>
-            <p>
-              Step through the <code>CLOSED &rarr; OPEN &rarr; HALF_OPEN &rarr; CLOSED</code> state
-              machine right in your browser.
-            </p>
-          </div>
-          <div class="sim-card">
-            <div class="sim-top">
-              <div>
-                <span class="sim-label">Service</span>
-                <strong class="sim-title">payment-service</strong>
-              </div>
-              <span id="simState" class="state-pill state-closed">CLOSED</span>
-            </div>
-
-            <div class="sim-metrics">
-              <div class="sim-metric">
-                <span>Successful</span>
-                <strong id="simSuccess">0</strong>
-              </div>
-              <div class="sim-metric">
-                <span>Failure streak</span>
-                <strong id="simFailures">0</strong>
-              </div>
-              <div class="sim-metric">
-                <span>Rejected</span>
-                <strong id="simRejected">0</strong>
-              </div>
-              <div class="sim-metric">
-                <span>Threshold</span>
-                <label class="threshold-control">
-                  <input id="simThreshold" type="range" min="2" max="8" value="3" />
-                  <strong id="simThresholdVal">3</strong>
-                </label>
-              </div>
-            </div>
-
-            <div class="sim-controls">
-              <button type="button" class="btn btn-primary" id="btnSuccess">
-                Successful request
-              </button>
-              <button type="button" class="btn btn-danger" id="btnFailure">Failed request</button>
-              <button type="button" class="btn btn-secondary" id="btnCooldown">
-                Simulate cooldown
-              </button>
-              <button type="button" class="btn btn-ghost" id="btnReset">Reset</button>
-            </div>
-
-            <div class="sim-log-wrap">
-              <h3>Event log</h3>
-              <ul id="simLog" class="sim-log" aria-live="polite">
-                <li><span class="log-time">init</span> Circuit initialized in CLOSED state</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="examples" class="section">
-        <div class="container">
-          <div class="section-head">
-            <h2>Works with your existing stack</h2>
-            <p>Wrap native <code>fetch</code>, Axios, NestJS <code>HttpModule</code>, Stripe, or any async SDK.</p>
-          </div>
-
-          <div class="tabs" role="tablist" aria-label="Code examples">
-            <button type="button" role="tab" aria-selected="true" class="tab active" data-tab="quickstart">
-              Quick Start
-            </button>
-            <button type="button" role="tab" aria-selected="false" class="tab" data-tab="axios">
-              Axios
-            </button>
-            <button type="button" role="tab" aria-selected="false" class="tab" data-tab="nestjs">
-              NestJS
-            </button>
-            <button type="button" role="tab" aria-selected="false" class="tab" data-tab="stripe">
-              Stripe SDK
-            </button>
-            <button type="button" role="tab" aria-selected="false" class="tab" data-tab="compose">
-              Composition
-            </button>
-            <button type="button" role="tab" aria-selected="false" class="tab" data-tab="redis">
-              Redis
-            </button>
-          </div>
-
-          <div class="code-card tab-code-card">
-            <div class="code-card-head">
-              <span id="tabFilename">quick-start.ts</span>
-              <button type="button" class="copy-mini" data-copy-target="tabCode">Copy</button>
-            </div>
-            <pre><code id="tabCode"></code></pre>
-          </div>
-        </div>
-      </section>
-
-      <section id="packages" class="section section-alt">
-        <div class="container">
-          <div class="section-head">
-            <h2>Modular npm packages</h2>
-            <p>Install only what your application needs.</p>
-          </div>
-          <div class="table-wrap">
-            <table class="pkg-table">
-              <thead>
-                <tr>
-                  <th>Package</th>
-                  <th>Purpose</th>
-                  <th>Install</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>blossam</strong></td>
-                  <td>Core resilience toolkit (zero runtime deps)</td>
-                  <td><code>npm install blossam</code></td>
-                </tr>
-                <tr>
-                  <td><strong>@blossam/redis</strong></td>
-                  <td>Distributed state &amp; half-open probe leases</td>
-                  <td><code>npm install @blossam/redis</code></td>
-                </tr>
-                <tr>
-                  <td><strong>@blossam/nestjs</strong></td>
-                  <td>NestJS decorators and helpers</td>
-                  <td><code>npm install @blossam/nestjs</code></td>
-                </tr>
-                <tr>
-                  <td><strong>@blossam/express</strong></td>
-                  <td>Express middleware adapter</td>
-                  <td><code>npm install @blossam/express</code></td>
-                </tr>
-                <tr>
-                  <td><strong>@blossam/fastify</strong></td>
-                  <td>Fastify plugin adapter</td>
-                  <td><code>npm install @blossam/fastify</code></td>
-                </tr>
-                <tr>
-                  <td><strong>@blossam/prometheus</strong></td>
-                  <td>Prometheus text exposition exporter</td>
-                  <td><code>npm install @blossam/prometheus</code></td>
-                </tr>
-                <tr>
-                  <td><strong>@blossam/opentelemetry</strong></td>
-                  <td>OpenTelemetry tracing wrapper</td>
-                  <td><code>npm install @blossam/opentelemetry</code></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <p>Blossam &middot; MIT License &middot; Node.js 22+</p>
-        <div class="footer-links">
-          <a href="https://github.com/sharmag44/blossam" target="_blank" rel="noreferrer">GitHub</a>
-          <a href="https://www.npmjs.com/package/blossam" target="_blank" rel="noreferrer">npm</a>
-          <a href="https://github.com/sharmag44/blossam/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer">Contributing</a>
-          <a href="https://github.com/sharmag44/blossam/blob/main/SECURITY.md" target="_blank" rel="noreferrer">Security</a>
+        <div class="proof" aria-label="Package requirements and specifications">
+          <div><strong>0 dependencies</strong><span>Core runtime dependencies</span></div>
+          <div><strong>Node.js 22+</strong><span>Supported runtime</span></div>
+          <div><strong>ESM + CJS</strong><span>Bundled TypeScript types</span></div>
+          <div><strong>MIT</strong><span>Open-source license</span></div>
         </div>
       </div>
-    </footer>
+    </section>
+    <section id="quickstart" class="section">
+      <div class="wrap">
+        <div class="section-head"><div><span class="label">Quick start</span><h2>From install to protected request.</h2><p>Define a shared policy once per dependency. Reuse it across requests so its circuit breaker and concurrency limits can do their job.</p></div><a class="button ghost" href="https://github.com/sharmag44/blossam#quick-start">Full documentation ↗</a></div>
+        <div class="quick-split">
+          <div class="steps">
+            <div class="step"><span class="step-number" aria-hidden="true">1</span><div><strong>Install the core package</strong><p>Use Node.js 22 or later. TypeScript 5+ is optional.</p></div></div>
+            <div class="step"><span class="step-number" aria-hidden="true">2</span><div><strong>Create a shared policy</strong><p>Enable the circuit breaker, retry and timeout with a compact config.</p></div></div>
+            <div class="step"><span class="step-number" aria-hidden="true">3</span><div><strong>Wrap an async operation</strong><p>Pass the provided AbortSignal into your HTTP client where supported.</p></div></div>
+            <div class="note"><strong>Production tip:</strong> Retry transient failures on safe or idempotent operations. Set deadlines and measure the outcome before tuning retry counts.</div>
+          </div>
+          <div class="code-card">
+            <div class="code-head"><span class="mono">quick-start.ts</span><button type="button" class="button small" data-copy="quick-code">Copy</button></div>
+            <pre><code id="quick-code">import { Blossam } from 'blossam';
 
-    <script src="./app.js"></script>
-  </body>
+const api = Blossam.create({
+  name: 'orders-api',
+  circuitBreaker: true,
+  retry: 3,
+  timeout: 3000,
+  bulkhead: 20,
+});
+
+// Reuse the policy; replace the example URL.
+export async function getOrder(id: string) {
+  const response = await api.fetch(
+    `https://api.example.com/orders/${id}`
+  );
+  return response.json();
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="features" class="section alt">
+      <div class="wrap">
+        <div class="section-head"><div><span class="label">Resilience policies</span><h2>Handle failure at every layer.</h2><p>Use individual policies or combine them with the unified API. Choose the right protection for the failure you're trying to prevent.</p></div></div>
+        <div class="feature-grid">
+          <article class="feature featured"><span class="tag"><code>CircuitBreaker</code></span><h3>Stop cascading failures</h3><p>Trip the circuit using consecutive or percentage failure thresholds, slow-call detection, sliding windows and half-open probes.</p></article>
+          <article class="feature"><span class="tag"><code>Retry</code></span><h3>Recover from transient errors</h3><p>Fixed, linear, exponential, Fibonacci or custom backoff with jitter, Retry-After handling and retry budgets.</p></article>
+          <article class="feature"><span class="tag"><code>Timeout</code></span><h3>Bound waiting time</h3><p>Cooperative AbortSignal cancellation and typed TimeoutError. Clients must support cancellation to stop underlying work.</p></article>
+          <article class="feature"><span class="tag"><code>Bulkhead</code></span><h3>Isolate slow dependencies</h3><p>Bound concurrency and queues per dependency to reduce resource exhaustion.</p></article>
+          <article class="feature"><span class="tag"><code>RateLimiter</code></span><h3>Respect API quotas</h3><p>Token-bucket and sliding-window algorithms to control the number of calls to an upstream service.</p></article>
+          <article class="feature"><span class="tag"><code>Fallback</code></span><h3>Degrade gracefully</h3><p>Return a safe alternative value or call an async fallback when an operation fails.</p></article>
+          <article class="feature"><span class="tag"><code>Coalescer</code></span><h3>Deduplicate concurrent work</h3><p>Share in-flight requests by key to reduce duplicated work and cache stampedes.</p></article>
+          <article class="feature"><span class="tag"><code>wrap()</code></span><h3>Compose and filter errors</h3><p>Combine policies in a deliberate order. Match errors with handleAll, handleType and handleWhen.</p></article>
+          <article class="feature"><span class="tag"><code>BlossamEventBus</code></span><h3>Observe behavior</h3><p>Typed events and a metrics collector, plus optional Prometheus and OpenTelemetry adapters.</p></article>
+        </div>
+      </div>
+    </section>
+    <section id="simulator" class="section">
+      <div class="wrap">
+        <div class="section-head"><div><span class="label">Interactive playground</span><h2>Watch a circuit breaker recover.</h2><p>Send simulated requests to a service and watch it fail fast, allow a recovery probe, and close again.</p></div></div>
+        <div class="sim-layout">
+          <div class="sim-panel">
+            <div class="sim-top"><div><small>Simulated dependency</small><h3>payment-service</h3></div><span class="state-pill" id="sim-state" data-state="CLOSED" role="status">CLOSED</span></div>
+            <div class="state-track" aria-label="Circuit breaker states">
+              <div class="state-node active" data-state="CLOSED" aria-current="step"><strong>CLOSED</strong><span>Requests pass</span></div><span class="arrow" aria-hidden="true">→</span>
+              <div class="state-node" data-state="OPEN"><strong>OPEN</strong><span>Fail fast</span></div><span class="arrow" aria-hidden="true">→</span>
+              <div class="state-node" data-state="HALF_OPEN"><strong>HALF-OPEN</strong><span>Recovery probe</span></div>
+            </div>
+            <div class="metrics">
+              <div class="metric"><span>Successful</span><strong id="success">0</strong></div>
+              <div class="metric"><span>Failure streak</span><strong id="streak">0</strong></div>
+              <div class="metric"><span>Rejected</span><strong id="rejected">0</strong></div>
+            </div>
+            <label class="threshold" for="threshold"><span>Trip after consecutive failures</span><input type="range" id="threshold" min="2" max="8" value="3"><output id="threshold-value" for="threshold">3</output></label>
+            <div class="controls">
+              <button class="button primary" id="send-success">Success</button><button class="button danger" id="send-failure">Failure</button><button class="button ghost" id="cooldown" disabled>Elapsed cooldown</button><button class="button ghost" id="reset">Reset</button>
+            </div>
+            <p class="sim-hint" id="sim-hint" aria-live="polite">Send three failed requests to trip the circuit. Successful requests reset the failure streak.</p>
+          </div>
+          <div class="log-panel"><h3>Event log</h3><p>Newest events first.</p><ol class="log" id="sim-log" aria-live="polite"><li><span class="log-time">START</span><span class="log-good">Circuit initialized in CLOSED state.</span></li></ol></div>
+        </div>
+        <p class="sim-foot">Educational browser simulation of a consecutive-failure circuit breaker with one half-open probe. Production Blossam supports additional configurable thresholds and recovery settings; this demo does not execute the npm package.</p>
+      </div>
+    </section>
+    <section id="examples" class="section">
+      <div class="wrap">
+        <div class="section-head"><div><span class="label">Integration examples</span><h2>Works with your existing stack.</h2><p>Wrap native fetch, Axios, NestJS HttpService or any async SDK. Copy a pattern and adapt its placeholder dependencies to your project.</p></div><a class="button ghost" href="https://github.com/sharmag44/blossam#readme">API reference ↗</a></div>
+        <div class="examples-layout">
+          <div class="tabs" role="tablist" aria-label="Code examples" aria-orientation="vertical">
+            <button type="button" class="tab" id="tab-fetch" data-example="fetch" role="tab" aria-selected="true" aria-controls="example-panel" tabindex="0">Native fetch <span>→</span></button>
+            <button type="button" class="tab" id="tab-axios" data-example="axios" role="tab" aria-selected="false" aria-controls="example-panel" tabindex="-1">Axios <span>→</span></button>
+            <button type="button" class="tab" id="tab-nest" data-example="nest" role="tab" aria-selected="false" aria-controls="example-panel" tabindex="-1">NestJS <span>→</span></button>
+            <button type="button" class="tab" id="tab-stripe" data-example="stripe" role="tab" aria-selected="false" aria-controls="example-panel" tabindex="-1">Stripe SDK <span>→</span></button>
+            <button type="button" class="tab" id="tab-builder" data-example="builder" role="tab" aria-selected="false" aria-controls="example-panel" tabindex="-1">Policy builder <span>→</span></button>
+            <button type="button" class="tab" id="tab-compose" data-example="compose" role="tab" aria-selected="false" aria-controls="example-panel" tabindex="-1">Composition <span>→</span></button>
+            <button type="button" class="tab" id="tab-redis" data-example="redis" role="tab" aria-selected="false" aria-controls="example-panel" tabindex="-1">Redis state <span>→</span></button>
+          </div>
+          <div role="tabpanel" id="example-panel" aria-labelledby="tab-fetch" tabindex="0">
+            <p class="example-description" id="example-description">Protect a native fetch call with the core package.</p>
+            <div class="code-card">
+              <div class="code-head"><span class="mono" id="example-file">fetch-client.ts</span><button type="button" class="button small" data-copy="example-code">Copy</button></div>
+              <pre><code id="example-code">import { Blossam } from 'blossam';
+
+const api = Blossam.create({
+  name: 'catalog-api',
+  circuitBreaker: true,
+  retry: 3,
+  timeout: 3000,
+});
+
+const response = await api.fetch(
+  'https://api.example.com/products'
+);
+const products = await response.json();</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="packages" class="section alt">
+      <div class="wrap">
+        <div class="section-head"><div><span class="label">Package ecosystem</span><h2>Start with core. Add only what you need.</h2><p>The core is published independently of its optional integration packages. Check each integration's current version and release status on npm before using it.</p></div></div>
+        <div class="packages">
+          <article class="pkg core"><div><span class="pkg-status">Core · v0.2.1</span><h3><a href="https://www.npmjs.com/package/blossam">blossam ↗</a></h3><p>Resilience policies, policy composition, typed errors and observability. Zero runtime dependencies.</p></div><div class="pkg-install"><code id="pkg-core">npm install blossam</code><button type="button" class="button small ghost" data-copy="pkg-core">Copy</button></div></article>
+          <article class="pkg"><span class="pkg-status">Optional · check npm</span><h3><a href="https://www.npmjs.com/package/@blossam/redis">@blossam/redis ↗</a></h3><p>Distributed state with TTL persistence and half-open probe leases.</p><div class="pkg-install"><code id="pkg-redis">npm i @blossam/redis</code><button type="button" class="button small ghost" data-copy="pkg-redis">Copy</button></div></article>
+          <article class="pkg"><span class="pkg-status">Optional · check npm</span><h3><a href="https://www.npmjs.com/package/@blossam/nestjs">@blossam/nestjs ↗</a></h3><p>NestJS decorators and helpers.</p><div class="pkg-install"><code id="pkg-nest">npm i @blossam/nestjs</code><button type="button" class="button small ghost" data-copy="pkg-nest">Copy</button></div></article>
+          <article class="pkg"><span class="pkg-status">Optional · check npm</span><h3><a href="https://www.npmjs.com/package/@blossam/express">@blossam/express ↗</a></h3><p>Express middleware adapter.</p><div class="pkg-install"><code id="pkg-express">npm i @blossam/express</code><button type="button" class="button small ghost" data-copy="pkg-express">Copy</button></div></article>
+          <article class="pkg"><span class="pkg-status">Optional · check npm</span><h3><a href="https://www.npmjs.com/package/@blossam/fastify">@blossam/fastify ↗</a></h3><p>Fastify plugin adapter.</p><div class="pkg-install"><code id="pkg-fastify">npm i @blossam/fastify</code><button type="button" class="button small ghost" data-copy="pkg-fastify">Copy</button></div></article>
+          <article class="pkg"><span class="pkg-status">Optional · check npm</span><h3><a href="https://www.npmjs.com/package/@blossam/prometheus">@blossam/prometheus ↗</a></h3><p>Prometheus metrics exposition exporter.</p><div class="pkg-install"><code id="pkg-prom">npm i @blossam/prometheus</code><button type="button" class="button small ghost" data-copy="pkg-prom">Copy</button></div></article>
+          <article class="pkg"><span class="pkg-status">Optional · check npm</span><h3><a href="https://www.npmjs.com/package/@blossam/opentelemetry">@blossam/opentelemetry ↗</a></h3><p>OpenTelemetry tracing wrapper.</p><div class="pkg-install"><code id="pkg-otel">npm i @blossam/opentelemetry</code><button type="button" class="button small ghost" data-copy="pkg-otel">Copy</button></div></article>
+        </div>
+      </div>
+    </section>
+    <section id="faq" class="section">
+      <div class="wrap faq-grid">
+        <div><span class="label">Questions</span><h2>Before you ship.</h2><p class="section-intro">Understand how the policies behave in your application.</p></div>
+        <div>
+          <details><summary>Do I need Redis or another database?</summary><p>No. The core package has no runtime dependencies. A Redis adapter is optional when you need to coordinate state across instances.</p></details>
+          <details><summary>Should I create a policy for every request?</summary><p>No. Reuse a shared policy per dependency so state, concurrency limits and circuit history persist between calls.</p></details>
+          <details><summary>Does a timeout stop the underlying request?</summary><p>Blossam uses cooperative AbortSignal cancellation. Pass that signal to clients that support it. An SDK that ignores cancellation may continue working after the caller times out.</p></details>
+          <details><summary>Is retry safe for payment creation and other writes?</summary><p>Not automatically. Retry safe reads, or writes that are protected by an appropriate idempotency key. Choose policy ordering and retry limits for each operation; retries can amplify load.</p></details>
+          <details><summary>Can I use Blossam without TypeScript?</summary><p>Yes. Blossam is intended for JavaScript and TypeScript on Node.js 22+. ESM and CommonJS builds are available, with bundled types for TypeScript users.</p></details>
+        </div>
+      </div>
+    </section>
+    <section class="wrap final-cta" aria-label="Get started with Blossam">
+      <div><h2>Make the next failure less disruptive.</h2><p>Read the docs, try the package and help shape the project on GitHub.</p></div><a class="button primary" href="https://www.npmjs.com/package/blossam">View package on npm ↗</a>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>Blossam · MIT License</span>
+      <nav class="footer-links" aria-label="Project resources"><a href="https://github.com/sharmag44/blossam">GitHub</a><a href="https://www.npmjs.com/package/blossam">npm</a><a href="https://github.com/sharmag44/blossam/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/sharmag44/blossam/blob/main/CONTRIBUTING.md">Contributing</a><a href="https://github.com/sharmag44/blossam/blob/main/SECURITY.md">Security</a></nav>
+    </div>
+  </footer>
+  <div class="sr-only" id="copy-status" role="status"></div>
+  <script>
+    (() => {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const themeButton = $('theme-toggle');
+      function updateTheme(theme, persist) {
+        document.documentElement.dataset.theme = theme;
+        themeButton.textContent = theme === 'dark' ? '☀' : '☾';
+        themeButton.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#101817' : '#f5f8f4';
+        if (persist) try { localStorage.setItem('blossam-theme', theme); } catch {}
+      }
+      updateTheme(document.documentElement.dataset.theme, false);
+      themeButton.addEventListener('click', () => updateTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true));
+      const nav = $('nav'), menu = $('menu-toggle');
+      function closeMenu() { nav.classList.remove('open'); menu.setAttribute('aria-expanded','false'); menu.setAttribute('aria-label','Open navigation'); }
+      menu.addEventListener('click', () => {
+        if (nav.classList.contains('open')) closeMenu();
+        else { nav.classList.add('open'); menu.setAttribute('aria-expanded','true'); menu.setAttribute('aria-label','Close navigation'); }
+      });
+      nav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+      document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && nav.classList.contains('open')) { closeMenu(); menu.focus(); } });
+
+      // Syntax highlighting emits text nodes only, keeping code copyable and safe.
+      function highlight(el) {
+        const source = el.textContent;
+        const pattern = /(\/\/[^\n]*|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|\b(?:import|from|const|let|return|async|await|function|export|new|if|try|finally|true|false|null|throw|class|private|readonly|constructor)\b|\b\d[\d_]*\b)/g;
+        const fragment = document.createDocumentFragment();
+        let last = 0;
+        for (const match of source.matchAll(pattern)) {
+          fragment.append(document.createTextNode(source.slice(last, match.index)));
+          const span = document.createElement('span');
+          const token = match[0];
+          span.className = token.startsWith('//') ? 'tok-comment' : /^['"`]/.test(token) ? 'tok-str' : /^\d/.test(token) ? 'tok-num' : 'tok-key';
+          span.textContent = token; fragment.append(span); last = match.index + token.length;
+        }
+        fragment.append(document.createTextNode(source.slice(last)));
+        el.replaceChildren(fragment);
+      }
+      document.querySelectorAll('pre code').forEach(highlight);
+      document.querySelectorAll('[data-copy]').forEach(button => {
+        button.setAttribute('aria-label', 'Copy ' + button.dataset.copy.replaceAll('-', ' '));
+        let timer;
+        button.addEventListener('click', async () => {
+          const value = $(button.dataset.copy).textContent;
+          try {
+            if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(value);
+            else {
+              const textarea = document.createElement('textarea'); textarea.value = value; textarea.style.position = 'fixed'; textarea.style.opacity = '0';
+              document.body.append(textarea); textarea.select(); const copied = document.execCommand('copy'); textarea.remove(); button.focus();
+              if (!copied) throw new Error('Copy unavailable');
+            }
+            button.textContent = 'Copied!'; $('copy-status').textContent = 'Copied to clipboard.';
+          } catch {
+            button.textContent = 'Try again'; $('copy-status').textContent = 'Clipboard unavailable. Select and copy the code manually.';
+          }
+          clearTimeout(timer); timer = setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+        });
+      });
+      const examples = {
+        fetch: {
+          file:'fetch-client.ts', description:'Protect a native fetch call with the core package.',
+          code:$('example-code').textContent
+        },
+        axios: {
+          file:'axios-client.ts', description:'Pass the AbortSignal through to Axios so timeout cancellation can reach the HTTP request.',
+          code:`import axios from 'axios';
+import { Blossam } from 'blossam';
+
+const api = Blossam.create({
+  name: 'orders-api',
+  circuitBreaker: true,
+  retry: 3,
+  timeout: 3000,
+});
+
+export async function getOrder(id: string) {
+  const { data } = await api.execute((signal) =>
+    axios.get(\`https://api.example.com/orders/\${id}\`, { signal })
+  );
+  return data;
+}`
+        },
+        nest: {
+          file:'payment.service.ts', description:'Inject NestJS HttpService and reuse a policy across service requests. Requires @nestjs/axios and rxjs.',
+          code:`import { Injectable } from '@nestjs/common';
+import { HttpService } from '@nestjs/axios';
+import { firstValueFrom } from 'rxjs';
+import { Blossam } from 'blossam';
+
+const policy = Blossam.create({
+  name: 'payment-service',
+  circuitBreaker: true,
+  retry: 3,
+  timeout: 3000,
+});
+
+@Injectable()
+export class PaymentService {
+  constructor(private readonly http: HttpService) {}
+
+  async getStatus(id: string) {
+    const { data } = await policy.execute((signal) =>
+      firstValueFrom(this.http.get(
+        \`https://api.example.com/payments/\${id}\`, { signal }
+      ))
+    );
+    return data;
+  }
+}`
+        },
+        stripe: {
+          file:'stripe-client.ts', description:'Wrap a read-only SDK operation. The SDK call must support cancellation separately if you need underlying work to stop.',
+          code:`import Stripe from 'stripe';
+import { Blossam } from 'blossam';
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+const policy = Blossam.create({
+  name: 'stripe',
+  circuitBreaker: true,
+  retry: 2,
+  timeout: 5000,
+  bulkhead: 10,
+});
+
+// Read-only request; use idempotency keys for retryable writes.
+export const getPayment = (id: string) =>
+  policy.execute(() => stripe.paymentIntents.retrieve(id));`
+        },
+        builder: {
+          file:'builder.ts', description:'Configure individual policies with the fluent builder and keep fallback values compatible with the operation.',
+          code:`import { Blossam } from 'blossam';
+
+const policy = Blossam.builder('orders-api')
+  .withCircuitBreaker({
+    failureRateThreshold: 50,
+    minimumCalls: 10,
+    resetTimeout: 30_000,
+  })
+  .withRetry({
+    maxAttempts: 3,
+    initialDelay: 200,
+    strategy: 'exponential',
+    jitter: 'full',
+  })
+  .withTimeout(3000)
+  .withBulkhead({ maxConcurrent: 15, maxQueueSize: 50 })
+  .withFallback(() => ({ orders: [] }))
+  .build();`
+        },
+        compose: {
+          file:'compose.ts', description:'Combine a retry and a rate limiter. In a real application, choose ordering based on which attempts should consume quota.',
+          code:`import { RateLimiter, Retry, handleWhen, wrap } from 'blossam';
+
+const retry = new Retry({
+  maxAttempts: 3,
+  respectRetryAfter: true,
+  shouldRetry: handleWhen(
+    (err) => (err as { status?: number })?.status === 503
+  ),
+});
+
+const limiter = new RateLimiter({
+  algorithm: 'sliding-window',
+  capacity: 25,
+  refillInterval: 1000,
+});
+
+const policy = wrap(retry, limiter);
+// callUpstream is your own async function.
+const data = await policy.execute(() => callUpstream());`
+        },
+        redis: {
+          file:'redis-state.ts', description:'Optional integration: supply your own compatible Redis client. Check the adapter release and API on npm.',
+          code:`import { RedisStateStore } from '@blossam/redis';
+
+// redisClient is your initialized Redis client.
+const store = new RedisStateStore({
+  client: redisClient,
+  prefix: 'blossam:',
+  defaultTtlMs: 60_000,
+});
+
+// Exclusive distributed half-open probe lease.
+const acquired = await store.acquireProbeLease(
+  'payment-api', 'pod-1', 5000
+);`
+        }
+      };
+      const tabs = [...document.querySelectorAll('[role="tab"]')];
+      function activateTab(tab, focus = false) {
+        tabs.forEach(item => { const active = item === tab; item.setAttribute('aria-selected', String(active)); item.tabIndex = active ? 0 : -1; });
+        const example = examples[tab.dataset.example];
+        $('example-panel').setAttribute('aria-labelledby', tab.id);
+        $('example-file').textContent = example.file; $('example-description').textContent = example.description;
+        $('example-code').textContent = example.code; highlight($('example-code'));
+        if (focus) tab.focus();
+      }
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTab(tab));
+        tab.addEventListener('keydown', event => {
+          let next = index;
+          if (['ArrowRight', 'ArrowDown'].includes(event.key)) next = (index + 1) % tabs.length;
+          else if (['ArrowLeft', 'ArrowUp'].includes(event.key)) next = (index - 1 + tabs.length) % tabs.length;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = tabs.length - 1;
+          else return;
+          event.preventDefault(); activateTab(tabs[next], true);
+        });
+      });
+      const orientation = window.matchMedia('(max-width: 760px)');
+      const setOrientation = () => document.querySelector('[role="tablist"]').setAttribute('aria-orientation', orientation.matches ? 'horizontal' : 'vertical');
+      orientation.addEventListener('change', setOrientation); setOrientation();
+
+      // A simplified circuit breaker, not the actual published Node.js library.
+      const sim = { state:'CLOSED', success:0, streak:0, rejected:0, threshold:3 };
+      const stateNodes = [...document.querySelectorAll('.state-node')];
+      function addLog(message, tone) {
+        const li = document.createElement('li'), time = document.createElement('time'), text = document.createElement('span');
+        time.dateTime = new Date().toISOString();
+        time.textContent = new Date().toLocaleTimeString([], {hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+        text.textContent = message; if (tone) text.className = 'log-' + tone;
+        li.append(time, text); $('sim-log').prepend(li);
+        while ($('sim-log').children.length > 40) $('sim-log').lastElementChild.remove();
+      }
+      function render() {
+        $('sim-state').textContent = sim.state; $('sim-state').dataset.state = sim.state;
+        $('success').textContent = sim.success; $('streak').textContent = sim.streak; $('rejected').textContent = sim.rejected;
+        $('threshold-value').textContent = sim.threshold;
+        $('threshold').disabled = sim.state !== 'CLOSED';
+        $('cooldown').disabled = sim.state !== 'OPEN';
+        stateNodes.forEach(node => {
+          const active = node.dataset.state === sim.state; node.classList.toggle('active', active);
+          if (active) node.setAttribute('aria-current','step'); else node.removeAttribute('aria-current');
+        });
+        $('sim-hint').textContent = sim.state === 'OPEN'
+          ? 'Requests now fail fast, even if the simulated upstream would succeed. Select Elapsed cooldown to allow a probe.'
+          : sim.state === 'HALF_OPEN'
+            ? 'A single recovery probe is allowed. Success closes the circuit; failure opens it again.'
+            : 'Send ' + Math.max(1, sim.threshold - sim.streak) + ' more consecutive failed request(s) to trip the circuit. Success resets the failure streak.';
+      }
+      function request(ok) {
+        if (sim.state === 'OPEN') { sim.rejected++; addLog('Rejected before calling upstream · CircuitOpenError','bad'); }
+        else if (sim.state === 'HALF_OPEN') {
+          if (ok) { sim.state = 'CLOSED'; sim.success++; sim.streak = 0; addLog('Recovery probe succeeded · circuit CLOSED','good'); }
+          else { sim.streak++; sim.state = 'OPEN'; addLog('Recovery probe failed · circuit OPEN','bad'); }
+        } else if (ok) { sim.success++; sim.streak = 0; addLog('Upstream request succeeded','good'); }
+        else {
+          sim.streak++;
+          if (sim.streak >= sim.threshold) { sim.state = 'OPEN'; addLog('Failure threshold reached · circuit OPEN','bad'); }
+          else addLog('Upstream failed · streak ' + sim.streak + '/' + sim.threshold,'warn');
+        }
+        render();
+      }
+      $('send-success').addEventListener('click', () => request(true));
+      $('send-failure').addEventListener('click', () => request(false));
+      $('cooldown').addEventListener('click', () => { if (sim.state === 'OPEN') {sim.state = 'HALF_OPEN'; addLog('Cooldown elapsed · HALF_OPEN','warn'); render();} });
+      $('threshold').addEventListener('input', event => {
+        sim.threshold = Number(event.target.value);
+        if (sim.streak >= sim.threshold) { sim.state = 'OPEN'; addLog('New threshold reached · circuit OPEN','bad'); }
+        render();
+      });
+      $('reset').addEventListener('click', () => {
+        Object.assign(sim, {state:'CLOSED',success:0,streak:0,rejected:0,threshold:3});
+        $('threshold').value = '3'; $('sim-log').replaceChildren();
+        addLog('Circuit and counters reset · CLOSED','good'); render();
+      });
+      render();
+    })();
+  </script>
+</body>
 </html>
