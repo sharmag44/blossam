@@ -1,6 +1,6 @@
 {
   "name": "@blossam/redis",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Optional Redis distributed state adapter for Blossam.",
   "license": "MIT",
   "type": "module",

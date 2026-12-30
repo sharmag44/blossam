@@ -1,6 +1,6 @@
 {
   "name": "@blossam/nestjs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "NestJS decorators and module helpers for Blossam.",
   "license": "MIT",
   "type": "module",
