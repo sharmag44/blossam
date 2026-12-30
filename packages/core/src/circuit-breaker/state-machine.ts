@@ -14,6 +14,7 @@ export class CircuitStateMachine {
   private consecutiveFailures = 0;
   private openedAt: number | undefined;
   private halfOpenCalls = 0;
+  private generation = 0;
 
   constructor(options: CircuitStateMachineOptions) {
     this.name = options.name;
@@ -33,7 +34,7 @@ export class CircuitStateMachine {
     return this.state;
   }
 
-  public acquirePermission(): void {
+  public acquirePermission(): number | undefined {
     const current = this.getState();
     if (current === 'OPEN') {
       throw new CircuitOpenError(this.name, { openedAt: this.openedAt });
@@ -43,6 +44,13 @@ export class CircuitStateMachine {
         throw new HalfOpenLimitError(this.name, { halfOpenMaxCalls: this.halfOpenMaxCalls });
       }
       this.halfOpenCalls += 1;
+      return this.generation;
+    }
+  }
+
+  public releasePermission(generation: number | undefined): void {
+    if (generation !== undefined && this.state === 'HALF_OPEN' && this.generation === generation) {
+      this.halfOpenCalls = Math.max(0, this.halfOpenCalls - 1);
     }
   }
 
@@ -84,6 +92,7 @@ export class CircuitStateMachine {
 
   private transition(next: CircuitState): void {
     if (this.state === next) return;
+    this.generation += 1;
     const prev = this.state;
     this.state = next;
     this.onTransition?.(prev, next);

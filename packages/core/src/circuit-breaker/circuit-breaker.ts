@@ -1,3 +1,4 @@
+import { OperationAbortedError } from '../errors/blossam-error.js';
 import { systemClock, type Clock } from '../contracts/clock.js';
 import type { CircuitState, SlidingWindowConfig } from './circuit.types.js';
 import { SlidingWindow } from './sliding-window.js';
@@ -61,8 +62,9 @@ export class CircuitBreaker {
     return this.stateMachine.getState();
   }
 
-  public async execute<T>(fn: () => Promise<T> | T): Promise<T> {
-    this.stateMachine.acquirePermission();
+  public async execute<T>(fn: () => Promise<T> | T, signal?: AbortSignal): Promise<T> {
+    if (signal?.aborted) throw new OperationAbortedError(this.name, signal.reason);
+    const permission = this.stateMachine.acquirePermission();
     const start = this.clock.now();
 
     try {
@@ -75,6 +77,10 @@ export class CircuitBreaker {
       this.recordOutcome(false, slow);
       return result;
     } catch (error) {
+      if (signal?.aborted) {
+        this.stateMachine.releasePermission(permission);
+        throw new OperationAbortedError(this.name, signal.reason);
+      }
       const duration = this.clock.now() - start;
       const slow =
         this.slowCallDurationThreshold !== undefined &&

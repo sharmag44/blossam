@@ -3,7 +3,7 @@ import {
   CircuitBreaker,
   type CircuitBreakerOptions,
 } from '../circuit-breaker/circuit-breaker.js';
-import { BlossamError } from '../errors/blossam-error.js';
+import { BlossamError, OperationAbortedError } from '../errors/blossam-error.js';
 import { Fallback } from '../fallback/fallback.js';
 import { Retry, type RetryOptions } from '../retry/retry.js';
 import { Timeout, type TimeoutOptions } from '../timeout/timeout.js';
@@ -19,6 +19,8 @@ export type FallbackHandler<T = unknown> = T | ((error: unknown) => Promise<T> |
 export interface ExecuteOptions<T = unknown> {
   /** Overrides the policy-level fallback for this single execution. */
   readonly fallback?: FallbackHandler<T>;
+  /** Signals in-flight attempts and cancels queued work and retry backoff. */
+  readonly signal?: AbortSignal;
 }
 
 /**
@@ -171,29 +173,32 @@ export class BlossamPolicy<TFallback = unknown> {
     fn: (signal: AbortSignal) => Promise<T> | T,
     options?: ExecuteOptions<T>
   ): Promise<T> {
-    const runTimeout = (attemptSignal?: AbortSignal): Promise<T> => {
+    const callerSignal = options?.signal;
+    if (callerSignal?.aborted) throw new OperationAbortedError(this.name, callerSignal.reason);
+    const runTimeout = (): Promise<T> => {
+      if (callerSignal?.aborted) throw new OperationAbortedError(this.name, callerSignal.reason);
       if (this.timeout) {
-        return this.timeout.execute((signal) => fn(signal));
+        return this.timeout.execute((signal) => fn(callerSignal ? AbortSignal.any([callerSignal, signal]) : signal));
       }
       const fallbackController = new AbortController();
-      return Promise.resolve(fn(attemptSignal ?? fallbackController.signal));
+      return Promise.resolve(fn(callerSignal ?? fallbackController.signal));
     };
 
     const runBreaker = (): Promise<T> =>
-      this.breaker ? this.breaker.execute(() => runTimeout()) : runTimeout();
+      this.breaker ? this.breaker.execute(() => runTimeout(), callerSignal) : runTimeout();
 
     const runRetry = (): Promise<T> =>
-      this.retry ? this.retry.execute(() => runBreaker()) : runBreaker();
+      this.retry ? this.retry.execute(() => runBreaker(), callerSignal) : runBreaker();
 
     const runBulkhead = (): Promise<T> =>
-      this.bulkhead ? this.bulkhead.execute(() => runRetry()) : runRetry();
+      this.bulkhead ? this.bulkhead.execute(() => runRetry(), callerSignal) : runRetry();
 
     const activeFallback =
       options?.fallback !== undefined
         ? normalizeFallback(options.fallback, this.name)
         : (this.fallback as Fallback<T> | undefined);
 
-    return activeFallback ? activeFallback.execute(runBulkhead) : runBulkhead();
+    return activeFallback ? activeFallback.execute(runBulkhead, callerSignal) : runBulkhead();
   }
 
   /**
@@ -209,12 +214,18 @@ export class BlossamPolicy<TFallback = unknown> {
     input: string | URL | Request,
     init?: RequestInit
   ): Promise<Response> {
+    const callerSignal = init?.signal === undefined
+      ? (input instanceof Request ? input.signal : undefined)
+      : (init.signal ?? undefined);
     return this.execute(async (signal) => {
       const response = await globalThis.fetch(input, { ...init, signal });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
       return response;
+    }, callerSignal ? { signal: callerSignal } : undefined).catch((error) => {
+      if (callerSignal?.aborted) throw callerSignal.reason;
+      throw error;
     });
   }
 }

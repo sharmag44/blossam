@@ -90,6 +90,7 @@ export class Retry {
       try {
         return await fn(attempt);
       } catch (error) {
+        if (signal?.aborted) throw new OperationAbortedError(this.name, signal.reason);
         lastError = error;
 
         if (attempt >= this.maxAttempts || !this.shouldRetry(error, attempt)) {
@@ -110,9 +111,9 @@ export class Retry {
           retryAfterMs !== undefined
             ? Math.min(retryAfterMs, this.maxDelay)
             : applyJitter(
-                calculateBackoffDelay(attempt, this.initialDelay, this.maxDelay, this.strategy),
-                this.jitter
-              );
+              calculateBackoffDelay(attempt, this.initialDelay, this.maxDelay, this.strategy),
+              this.jitter
+            );
 
         await sleep(delay, signal, this.name);
       }

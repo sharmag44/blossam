@@ -1,4 +1,4 @@
-import { FallbackError } from '../errors/blossam-error.js';
+import { FallbackError, OperationAbortedError } from '../errors/blossam-error.js';
 
 /**
  * Configuration options for {@link Fallback}.
@@ -38,18 +38,30 @@ export class Fallback<T> {
    * @param fn - Primary operation to execute.
    * @returns The primary result, or the fallback result on handled failure.
    */
-  public async execute(fn: () => Promise<T> | T): Promise<T> {
+  public async execute(fn: () => Promise<T> | T, signal?: AbortSignal): Promise<T> {
     try {
       return await fn();
     } catch (error) {
+      if (signal?.aborted) throw new OperationAbortedError(this.name, signal.reason);
       if (!this.shouldFallback(error)) {
         throw error;
       }
 
+      let onAbort: (() => void) | undefined;
       try {
-        return await this.handler(error);
+        if (!signal) return await this.handler(error);
+        if (signal.aborted) throw new OperationAbortedError(this.name, signal.reason);
+        const aborted = new Promise<never>((_, reject) => {
+          onAbort = () => reject(new OperationAbortedError(this.name, signal.reason));
+          signal.addEventListener('abort', onAbort, { once: true });
+        });
+        // Abort stops waiting; a handler that has started cannot be forcibly stopped.
+        return await Promise.race([this.handler(error), aborted]);
       } catch (fallbackError) {
+        if (signal?.aborted) throw new OperationAbortedError(this.name, signal.reason);
         throw new FallbackError('Fallback handler failed', this.name, fallbackError);
+      } finally {
+        if (onAbort) signal?.removeEventListener('abort', onAbort);
       }
     }
   }

@@ -1,4 +1,4 @@
-import { BulkheadRejectedError, QueueTimeoutError } from '../errors/blossam-error.js';
+import { BulkheadRejectedError, QueueTimeoutError, OperationAbortedError } from '../errors/blossam-error.js';
 
 /**
  * Configuration options for {@link Bulkhead}.
@@ -50,9 +50,10 @@ export class Bulkhead {
    * @param fn - Async or sync operation to run once a slot is acquired.
    * @returns The resolved result of `fn`.
    */
-  public async execute<T>(fn: () => Promise<T> | T): Promise<T> {
-    await this.acquire();
+  public async execute<T>(fn: () => Promise<T> | T, signal?: AbortSignal): Promise<T> {
+    await this.acquire(signal);
     try {
+      if (signal?.aborted) throw new OperationAbortedError(this.name, signal.reason);
       return await fn();
     } finally {
       this.release();
@@ -63,7 +64,8 @@ export class Bulkhead {
    * Acquires an execution slot immediately, queues the caller if space remains,
    * or rejects with {@link BulkheadRejectedError} when full.
    */
-  private acquire(): Promise<void> {
+  private acquire(signal?: AbortSignal): Promise<void> {
+    if (signal?.aborted) return Promise.reject(new OperationAbortedError(this.name, signal.reason));
     if (this.active < this.maxConcurrent) {
       this.active += 1;
       return Promise.resolve();
@@ -79,8 +81,16 @@ export class Bulkhead {
     }
 
     return new Promise<void>((resolve, reject) => {
+      const onAbort = () => {
+        const idx = this.queue.indexOf(entry);
+        if (idx === -1) return;
+        this.queue.splice(idx, 1);
+        if (entry.timer !== undefined) clearTimeout(entry.timer);
+        reject(new OperationAbortedError(this.name, signal?.reason));
+      };
       const entry: QueueEntry = {
         resolve: () => {
+          signal?.removeEventListener('abort', onAbort);
           this.active += 1;
           resolve();
         },
@@ -89,11 +99,14 @@ export class Bulkhead {
             ? setTimeout(() => {
                 const idx = this.queue.indexOf(entry);
                 if (idx !== -1) this.queue.splice(idx, 1);
-                reject(new QueueTimeoutError(this.queueTimeout!, this.name));
+                signal?.removeEventListener('abort', onAbort);
+              reject(new QueueTimeoutError(this.queueTimeout!, this.name));
               }, this.queueTimeout)
             : undefined,
       };
       this.queue.push(entry);
+      if (signal?.aborted) onAbort();
+      else signal?.addEventListener('abort', onAbort, { once: true });
     });
   }
 
