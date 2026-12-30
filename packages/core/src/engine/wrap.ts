@@ -1,9 +1,15 @@
+/**
+ * Structural interface for any policy exposing an `execute` method.
+ */
 export interface ExecutablePolicy {
   execute<T>(fn: () => Promise<T> | T): Promise<T>;
 }
 
 /**
  * Composes multiple resilience policies from outermost to innermost.
+ *
+ * @param policies - Ordered list of policies to apply (first wraps second, etc.).
+ * @returns A single {@link ExecutablePolicy} executing the composed chain.
  */
 export function wrap(...policies: ExecutablePolicy[]): ExecutablePolicy {
   return {

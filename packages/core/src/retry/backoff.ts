@@ -1,3 +1,6 @@
+/**
+ * Supported retry backoff strategies or a custom delay calculator function.
+ */
 export type BackoffStrategy =
   | 'fixed'
   | 'linear'
@@ -5,6 +8,15 @@ export type BackoffStrategy =
   | 'fibonacci'
   | ((attempt: number, initialDelay: number) => number);
 
+/**
+ * Calculates the delay (ms) before the next retry attempt, clamped between `0` and `maxDelay`.
+ *
+ * @param attempt - 1-based attempt number that just failed.
+ * @param initialDelay - Base delay in milliseconds.
+ * @param maxDelay - Upper bound on the returned delay in milliseconds.
+ * @param strategy - Built-in strategy name or custom calculator function.
+ * @returns Delay duration in milliseconds.
+ */
 export function calculateBackoffDelay(
   attempt: number,
   initialDelay: number,
@@ -35,6 +47,9 @@ export function calculateBackoffDelay(
   return Math.min(Math.max(0, delay), maxDelay);
 }
 
+/**
+ * Computes the `n`-th Fibonacci number iteratively (1, 1, 2, 3, 5, ...).
+ */
 function fibonacci(n: number): number {
   if (n <= 2) return 1;
   let a = 1;

@@ -1,9 +1,16 @@
 import { BulkheadRejectedError, QueueTimeoutError } from '../errors/blossam-error.js';
 
+/**
+ * Configuration options for {@link Bulkhead}.
+ */
 export interface BulkheadOptions {
+  /** Logical name identifying this bulkhead. */
   readonly name?: string;
+  /** Maximum number of operations allowed to run concurrently. */
   readonly maxConcurrent: number;
+  /** Maximum number of callers allowed to wait in the queue when at capacity. */
   readonly maxQueueSize?: number;
+  /** Maximum time (ms) a caller may wait in the queue before failing with {@link QueueTimeoutError}. */
   readonly queueTimeout?: number;
 }
 
@@ -12,7 +19,12 @@ interface QueueEntry {
   readonly timer: ReturnType<typeof setTimeout> | undefined;
 }
 
+/**
+ * Concurrency isolation policy that bounds simultaneous executions and queued
+ * callers per dependency so one slow service cannot exhaust shared resources.
+ */
 export class Bulkhead {
+  /** Logical name of this bulkhead. */
   public readonly name: string;
   private readonly maxConcurrent: number;
   private readonly maxQueueSize: number;
@@ -20,6 +32,11 @@ export class Bulkhead {
   private active = 0;
   private readonly queue: QueueEntry[] = [];
 
+  /**
+   * Creates a new {@link Bulkhead} instance.
+   *
+   * @param options - Concurrency and queue configuration.
+   */
   constructor(options: BulkheadOptions) {
     this.name = options.name ?? 'bulkhead';
     this.maxConcurrent = options.maxConcurrent;
@@ -27,6 +44,12 @@ export class Bulkhead {
     this.queueTimeout = options.queueTimeout;
   }
 
+  /**
+   * Executes an operation within the bulkhead's concurrency limit.
+   *
+   * @param fn - Async or sync operation to run once a slot is acquired.
+   * @returns The resolved result of `fn`.
+   */
   public async execute<T>(fn: () => Promise<T> | T): Promise<T> {
     await this.acquire();
     try {
@@ -36,6 +59,10 @@ export class Bulkhead {
     }
   }
 
+  /**
+   * Acquires an execution slot immediately, queues the caller if space remains,
+   * or rejects with {@link BulkheadRejectedError} when full.
+   */
   private acquire(): Promise<void> {
     if (this.active < this.maxConcurrent) {
       this.active += 1;
@@ -70,6 +97,9 @@ export class Bulkhead {
     });
   }
 
+  /**
+   * Releases an active execution slot and wakes the next queued caller, if any.
+   */
   private release(): void {
     this.active -= 1;
     const next = this.queue.shift();
